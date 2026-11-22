@@ -27,5 +27,6 @@ Use `trainTD3` and `trainDDPG` for the full 300,000-step runs. After both finish
 
 - [MATLAB project guide](Franka%20RL%20Project/README.md)
 - [Progress 1 report](Progress_1_Franka_Panda_Final_Progress2.pdf)
+- [Progress 2 report](Franka%20RL%20Project/docs/progress-2/Progress_2_Franka_Panda.pdf)
 - [Assignment brief](RL%20Franka%20Panda%20Project%20Description.pdf)
 - [Progress milestones](Progress.pdf)
