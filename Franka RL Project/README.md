@@ -19,6 +19,12 @@ is computationally expensive. Existing final agents are never overwritten. Archi
 a completed run before starting again. Outputs are in `results/current`.
 See the [results index](results/README.md) for the saved validation, pilots and earlier runs.
 
+The [Progress 2 report](docs/progress-2/Progress_2_Franka_Panda.pdf) includes the
+reset and constraint checks, action-sequence plots and random-policy baseline.
+Run `setupProject` followed by `validateProgress2` to regenerate the evidence CSVs.
+Run `python docs/progress-2/build_report.py` with Matplotlib and ReportLab installed
+to rebuild the plots and PDF from those CSVs.
+
 The v3 setup has passed learning pilots, all three TD3 curriculum stages, and fresh
 maximum-speed validation for both methods. See `docs/CALIBRATION_REPORT.md` for
 settings, rejected experiments, evidence and limits. Pilot models remain under

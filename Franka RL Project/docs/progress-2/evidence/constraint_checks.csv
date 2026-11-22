@@ -1,0 +1,4 @@
+Check,RequestedRad,AppliedRad,Done,Reward,Status
+action-clipping,0.02,0.01,0,NaN,accepted clipped action
+joint-limit,0.02,0,1,-250,joint-limit-violation
+self-collision,0.00523666666666667,0,1,-250,self-collision
