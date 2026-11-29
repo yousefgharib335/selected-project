@@ -29,10 +29,11 @@ Run `runEnvironmentValidation` after `setupProject` to check 20 resets, action
 clipping, and termination on joint-limit and self-collision violations on their own.
 Run `runHandConstructedSequences` after `setupProject` to display the reward and
 termination plots for the hold, self-collision, and joint-limit checks in MATLAB.
-Run `runRandomPolicyBaseline` after `setupProject` to run only the 30 random-policy
+Run `runRandomPolicyBaseline` after `setupProject` to run the 30 random-policy
 cases. It saves `random_policy_cases.csv` and `random_policy_summary.csv` in
-`progress 2` beside the MATLAB script. The graph is displayed in MATLAB and saved
-as `docs/progress-2/evidence/random_policy_baseline.png`.
+`progress 2` beside the MATLAB script. It displays the results graph and the
+Panda's start and finish poses for case 1. The graph is also saved as
+`docs/progress-2/evidence/random_policy_baseline.png`.
 For a quick robot demo, run `runRandomPolicyBaseline(true, DemoOnly=true)`.
 It tests case 1 and shows the Panda's starting and ending poses with hand and target markers.
 Run `python docs/progress-2/build_report.py` with Matplotlib and ReportLab installed
