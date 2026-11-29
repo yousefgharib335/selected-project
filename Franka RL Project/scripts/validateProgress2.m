@@ -58,30 +58,10 @@ assert(done && reward == -cfg.failurePenalty && info.status == "joint-limit-viol
     && isequal(qBefore, model.q) && all(info.appliedAction == 0));
 checks(end+1, :) = {"joint-limit", request(1), info.appliedAction(1), done, reward, string(info.status)};
 
-% Stationary target within tolerance, followed by a separate collision challenge.
-model.maxTargetSpeed = 0;
-reset(env);
-holdTrace = runSequence(env, model, zeros(7, cfg.maxSteps));
-assert(height(holdTrace) == cfg.maxSteps && holdTrace.Done(end) && ...
-    ~any(holdTrace.Done(1:end-1)) && holdTrace.Success(end) && ...
-    all(holdTrace.TrackingErrorM <= cfg.posTol) && all(abs(holdTrace.Reward) < 1e-10));
+[holdTrace, collisionTrace, collisionRequestRad] = runHandConstructedSequences(env, model, cfg);
 writetable(holdTrace, fullfile(output, "sequence_hold.csv"));
-
-reset(env);
-ready = [0 -0.785 0 -2.356 0 1.571 0.785 0.04 0.04];
-home = [0 0 0 -pi/2 0 0 0 0.04 0.04];
-model.q = ready;
-model.targetStart = tform2trvec(getTransform(model.Robot, ready, model.EndEffectorName)).';
-model.targetPosition = model.targetStart;
-model.previousTrackingError = 0;
-increments = repmat((home(1:7) - ready(1:7)).' / 300, 1, 300);
-collisionTrace = runSequence(env, model, increments);
-assert(collisionTrace.Done(end) && ~any(collisionTrace.Done(1:end-1)) && ...
-    collisionTrace.Status(end) == "self-collision" && ...
-    collisionTrace.Reward(end) == -cfg.failurePenalty && ...
-    collisionTrace.MaxAppliedRad(end) == 0 && ~model.hasSelfCollision(model.q));
 writetable(collisionTrace, fullfile(output, "sequence_collision.csv"));
-checks(end+1, :) = {"self-collision", max(abs(increments(:, 1))), ...
+checks(end+1, :) = {"self-collision", collisionRequestRad, ...
     collisionTrace.MaxAppliedRad(end), true, collisionTrace.Reward(end), collisionTrace.Status(end)};
 writetable(checks, fullfile(output, "constraint_checks.csv"));
 
@@ -115,33 +95,4 @@ summary = table(height(baseline), nnz(baseline.Success), mean(baseline.Success),
 writetable(summary, fullfile(output, "random_policy_summary.csv"));
 disp(checks);
 disp(summary);
-end
-
-function trace = runSequence(env, model, actions)
-n = size(actions, 2);
-trace = table((1:n).', nan(n, 1), false(n, 1), false(n, 1), ...
-    strings(n, 1), nan(n, 1), nan(n, 1), VariableNames=["Step","Reward", ...
-    "Done","Success","Status","TrackingErrorM","MaxAppliedRad"]);
-for k = 1:n
-    [~, reward, done] = step(env, actions(:, k));
-    info = model.lastStepInfo;
-    trace.Reward(k) = reward;
-    trace.Done(k) = done;
-    if isfield(info, "status")
-        trace.Status(k) = string(info.status);
-    elseif done
-        trace.Status(k) = "completed";
-    else
-        trace.Status(k) = "running";
-    end
-    trace.MaxAppliedRad(k) = max(abs(info.appliedAction));
-    if isfield(info, "trackingError")
-        trace.TrackingErrorM(k) = info.trackingError;
-        trace.Success(k) = info.success;
-    end
-    if done
-        trace = trace(1:k, :);
-        return;
-    end
-end
 end

@@ -25,6 +25,8 @@ The random policy completed all 30 episodes without joint-limit or self-collisio
 violations (100% completion). None stayed within 2 cm on every sample of the
 final five seconds (0% tracking success).
 Run `setupProject` followed by `validateProgress2` to regenerate the evidence CSVs.
+Run `runHandConstructedSequences` after `setupProject` to run just the two
+hand-built sequences and display their reward and termination plots in MATLAB.
 Run `python docs/progress-2/build_report.py` with Matplotlib and ReportLab installed
 to rebuild the plots and PDF from those CSVs.
 
