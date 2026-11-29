@@ -6,6 +6,7 @@ addpath(projectRoot);
 addpath(fullfile(projectRoot, "src"));
 addpath(fullfile(projectRoot, "robot"));
 addpath(genpath(fullfile(projectRoot, "scripts")));
+addpath(fullfile(projectRoot, "progress 2"));
 
 fprintf("Project paths added. Training, evaluation, and environment functions are ready.\n");
 end
