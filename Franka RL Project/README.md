@@ -27,6 +27,8 @@ final five seconds (0% tracking success).
 Run `setupProject` followed by `validateProgress2` to regenerate the evidence CSVs.
 Run `runHandConstructedSequences` after `setupProject` to display the reward and
 termination plots for the hold, self-collision, and joint-limit checks in MATLAB.
+Run `runRandomPolicyBaseline` after `setupProject` to run only the 30 random-policy
+cases and save their individual returns and summary.
 Run `python docs/progress-2/build_report.py` with Matplotlib and ReportLab installed
 to rebuild the plots and PDF from those CSVs.
 
