@@ -31,6 +31,8 @@ Run `runRandomPolicyBaseline` after `setupProject` to run only the 30 random-pol
 cases. It saves `random_policy_cases.csv` and `random_policy_summary.csv` in
 `progress 2` beside the MATLAB script. The graph is displayed in MATLAB and saved
 as `docs/progress-2/evidence/random_policy_baseline.png`.
+For a quick robot demo, run `runRandomPolicyBaseline(true, DemoOnly=true)`.
+It tests case 1 and shows the Panda's starting and ending poses with hand and target markers.
 Run `python docs/progress-2/build_report.py` with Matplotlib and ReportLab installed
 to rebuild the plots and PDF from those CSVs.
 
