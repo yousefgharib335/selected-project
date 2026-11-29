@@ -14,6 +14,7 @@ from reportlab.platypus import Image, PageBreak, Paragraph, SimpleDocTemplate, T
 
 ROOT = Path(__file__).resolve().parent
 EVIDENCE = ROOT / "evidence"
+BASELINE = ROOT.parents[1] / "progress 2"
 TEAL = "#176A70"
 INK = "#162B3A"
 PALE = "#EDF4F5"
@@ -32,8 +33,8 @@ STYLES = {
 }
 
 
-def read_csv(name):
-    with (EVIDENCE / name).open(newline="", encoding="utf-8-sig") as input_file:
+def read_csv(name, folder=EVIDENCE):
+    with (folder / name).open(newline="", encoding="utf-8-sig") as input_file:
         return list(csv.DictReader(input_file))
 
 
@@ -95,8 +96,8 @@ def main():
     checks = read_csv("constraint_checks.csv")
     hold = read_csv("sequence_hold.csv")
     collision = read_csv("sequence_collision.csv")
-    baseline = read_csv("random_policy_cases.csv")
-    summary, = read_csv("random_policy_summary.csv")
+    baseline = read_csv("random_policy_cases.csv", BASELINE)
+    summary, = read_csv("random_policy_summary.csv", BASELINE)
     trace_plot(hold, "sequence_hold.png")
     trace_plot(collision, "sequence_collision.png")
     counts = Counter(row["Status"] for row in baseline)

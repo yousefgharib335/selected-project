@@ -5,6 +5,7 @@ arguments
 end
 
 cfg = teamConfig();
+csvFolder = fileparts(mfilename("fullpath"));
 output = fullfile(cfg.projectRoot, "docs", "progress-2", "evidence");
 if ~isfolder(output), mkdir(output); end
 originalRng = rng;
@@ -31,13 +32,13 @@ for k = 1:numel(cases)
         "FinalWindowMaxErrorM", metrics.FinalWindowMaxError_M);
 end
 baseline = struct2table(vertcat(rows{:}));
-writetable(baseline, fullfile(output, "random_policy_cases.csv"));
+writetable(baseline, fullfile(csvFolder, "random_policy_cases.csv"));
 summary = table(height(baseline), nnz(baseline.Success), mean(baseline.Success), ...
     mean(baseline.EpisodeReturn), std(baseline.EpisodeReturn), ...
     min(baseline.EpisodeReturn), max(baseline.EpisodeReturn), ...
     cfg.validationSeed, caseSeed, actionSeed, VariableNames=["Cases","Successes", ...
     "SuccessRate","MeanReturn","StdReturn","MinReturn","MaxReturn","ResetSeed","CaseSeed","ActionSeed"]);
-writetable(summary, fullfile(output, "random_policy_summary.csv"));
+writetable(summary, fullfile(csvFolder, "random_policy_summary.csv"));
 disp(summary);
 
 fig = figure("Name", "Progress 2 random-policy baseline", "Color", "white", ...

@@ -28,9 +28,9 @@ Run `setupProject` followed by `validateProgress2` to regenerate the evidence CS
 Run `runHandConstructedSequences` after `setupProject` to display the reward and
 termination plots for the hold, self-collision, and joint-limit checks in MATLAB.
 Run `runRandomPolicyBaseline` after `setupProject` to run only the 30 random-policy
-cases. It displays the episode returns and final-window tracking errors, and saves
-`random_policy_cases.csv`, `random_policy_summary.csv`, and `random_policy_baseline.png`
-in `docs/progress-2/evidence`.
+cases. It saves `random_policy_cases.csv` and `random_policy_summary.csv` in
+`progress 2` beside the MATLAB script. The graph is displayed in MATLAB and saved
+as `docs/progress-2/evidence/random_policy_baseline.png`.
 Run `python docs/progress-2/build_report.py` with Matplotlib and ReportLab installed
 to rebuild the plots and PDF from those CSVs.
 
