@@ -49,16 +49,10 @@ checks = table("action-clipping", request(1), info.appliedAction(1), done, ...
     NaN, "accepted clipped action", VariableNames=["Check","RequestedRad", ...
     "AppliedRad","Done","Reward","Status"]);
 
-reset(env);
-model.q(1) = model.jointUpperLimit(1) - cfg.maxIncrement / 2;
-qBefore = model.q;
-[~, reward, done] = step(env, request);
-info = model.lastStepInfo;
-assert(done && reward == -cfg.failurePenalty && info.status == "joint-limit-violation" ...
-    && isequal(qBefore, model.q) && all(info.appliedAction == 0));
-checks(end+1, :) = {"joint-limit", request(1), info.appliedAction(1), done, reward, string(info.status)};
-
-[holdTrace, collisionTrace, collisionRequestRad] = runHandConstructedSequences(env, model, cfg);
+[holdTrace, collisionTrace, collisionRequestRad, jointLimitTrace] = ...
+    runHandConstructedSequences(env, model, cfg);
+checks(end+1, :) = {"joint-limit", request(1), jointLimitTrace.MaxAppliedRad(1), ...
+    jointLimitTrace.Done(1), jointLimitTrace.Reward(1), jointLimitTrace.Status(1)};
 writetable(holdTrace, fullfile(output, "sequence_hold.csv"));
 writetable(collisionTrace, fullfile(output, "sequence_collision.csv"));
 checks(end+1, :) = {"self-collision", collisionRequestRad, ...
