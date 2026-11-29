@@ -60,5 +60,5 @@ checks(end+1, :) = {"self-collision", collisionRequestRad, ...
 writetable(checks, fullfile(output, "constraint_checks.csv"));
 
 disp(checks);
-runRandomPolicyBaseline();
+runRandomPolicyBaseline(false);
 end

@@ -1,5 +1,9 @@
-function [baseline, summary] = runRandomPolicyBaseline()
-% Run the 30 Progress 2 random-policy cases and save their returns.
+function [baseline, summary] = runRandomPolicyBaseline(showPlot)
+% Run the 30 Progress 2 random-policy cases and save CSVs and a graph.
+arguments
+    showPlot (1,1) logical = true
+end
+
 cfg = teamConfig();
 output = fullfile(cfg.projectRoot, "docs", "progress-2", "evidence");
 if ~isfolder(output), mkdir(output); end
@@ -35,4 +39,43 @@ summary = table(height(baseline), nnz(baseline.Success), mean(baseline.Success),
     "SuccessRate","MeanReturn","StdReturn","MinReturn","MaxReturn","ResetSeed","CaseSeed","ActionSeed"]);
 writetable(summary, fullfile(output, "random_policy_summary.csv"));
 disp(summary);
+
+fig = figure("Name", "Progress 2 random-policy baseline", "Color", "white", ...
+    "Visible", "off", "Position", [100 100 960 620]);
+layout = tiledlayout(fig, 2, 1, TileSpacing="compact", Padding="compact");
+ink = [0.09 0.17 0.23];
+title(layout, sprintf("Random-policy baseline: %d of %d cases succeeded", ...
+    summary.Successes, summary.Cases), Color=ink);
+
+returnAxes = nexttile(layout);
+bar(returnAxes, baseline.Case, baseline.EpisodeReturn, ...
+    FaceColor=[0.09 0.42 0.44], EdgeColor="none");
+yline(returnAxes, summary.MeanReturn, "--", sprintf("Mean %.2f", summary.MeanReturn), ...
+    Color=[0.67 0.27 0.22], LabelHorizontalAlignment="left");
+ylabel(returnAxes, "Episode return", Color=ink);
+grid(returnAxes, "on");
+
+errorAxes = nexttile(layout);
+plot(errorAxes, baseline.Case, 100 * baseline.FinalWindowMaxErrorM, "o-", ...
+    Color=[0.09 0.42 0.44], MarkerFaceColor=[0.09 0.42 0.44]);
+yline(errorAxes, 100 * cfg.posTol, "--", sprintf("%.0f cm tolerance", 100 * cfg.posTol), ...
+    Color=[0.67 0.27 0.22], LabelHorizontalAlignment="left");
+ylabel(errorAxes, "Final-window max error (cm)", Color=ink);
+xlabel(errorAxes, "Case", Color=ink);
+grid(errorAxes, "on");
+if any(isnan(baseline.FinalWindowMaxErrorM))
+    subtitle(errorAxes, "Cases without a complete final window have no error marker.", Color=ink);
+end
+set([returnAxes errorAxes], "Color", "white", "XColor", ink, "YColor", ink, ...
+    "GridColor", [0.5 0.58 0.62], "GridAlpha", 0.25);
+linkaxes([returnAxes errorAxes], "x");
+xlim(errorAxes, [0.5 height(baseline) + 0.5]);
+xticks(returnAxes, []);
+xticks(errorAxes, [1 5:5:height(baseline)]);
+exportgraphics(fig, fullfile(output, "random_policy_baseline.png"), Resolution=180);
+if showPlot
+    fig.Visible = "on";
+else
+    close(fig);
+end
 end
