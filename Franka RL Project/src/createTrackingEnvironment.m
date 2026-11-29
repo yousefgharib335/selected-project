@@ -1,5 +1,10 @@
 function [env, model] = createTrackingEnvironment(cfg)
 % rlFunctionEnv explicitly carries task state through LoggedSignals.
+% With no input, use the standard project configuration.
+if nargin == 0
+    cfg = teamConfig();
+end
+
 model = MovingTargetTrackingEnv(cfg.maxIncrement, ...
     cfg.trackingRewardScale, cfg.progressRewardWeight);
 model.dt = cfg.dt;
