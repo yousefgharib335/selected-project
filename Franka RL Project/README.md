@@ -25,6 +25,8 @@ The random policy completed all 30 episodes without joint-limit or self-collisio
 violations (100% completion). None stayed within 2 cm on every sample of the
 final five seconds (0% tracking success).
 Run `setupProject` followed by `validateProgress2` to regenerate the evidence CSVs.
+Run `runEnvironmentValidation` after `setupProject` to check 20 resets, action
+clipping, and termination on joint-limit and self-collision violations on their own.
 Run `runHandConstructedSequences` after `setupProject` to display the reward and
 termination plots for the hold, self-collision, and joint-limit checks in MATLAB.
 Run `runRandomPolicyBaseline` after `setupProject` to run only the 30 random-policy
