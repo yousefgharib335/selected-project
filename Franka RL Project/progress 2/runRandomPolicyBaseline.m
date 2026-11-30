@@ -103,7 +103,7 @@ end
 function showDemoPoses(model, firstCase, tolerance)
 metrics = firstCase.metrics;
 fig = figure("Name", "Random policy on the Panda", "Color", "white", ...
-    "Position", [100 100 1120 540]);
+    "Visible", "off", "Position", [100 100 1120 540]);
 ink = [0.09 0.17 0.23];
 annotation(fig, "textbox", [0.05 0.88 0.90 0.09], ...
     String=sprintf("Random policy | Case 1 | %d steps | Return %.2f", ...
@@ -121,10 +121,12 @@ end
 annotation(fig, "textbox", [0.05 0.03 0.90 0.06], ...
     String=sprintf("Success: %d | %s", metrics.Success, outcome), ...
     HorizontalAlignment="center", EdgeColor="none", Color=ink);
+fig.Visible = "on";
+drawnow;
 end
 
 function showPose(ax, model, q, target, label)
-show(model.Robot, q, Parent=ax, Frames="off", DisplayBodyDetails="off");
+show(model.Robot, q, Parent=ax, Frames="off");
 hold(ax, "on");
 hand = tform2trvec(getTransform(model.Robot, q, model.EndEffectorName));
 ink = [0.09 0.17 0.23];
