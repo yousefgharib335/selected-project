@@ -4,7 +4,7 @@ folder = fileparts(mfilename("fullpath"));
 if nargin == 0
     outputFile = fullfile(folder, "td3_learning_curves.png");
 end
-runFolder = fullfile(fileparts(folder), "results", "current");
+runFolder = fullfile(folder, "evidence", "training-run");
 progressFile = fullfile(runFolder, "td3_progress.csv");
 curriculumFile = fullfile(runFolder, "td3_curriculum.csv");
 assert(isfile(progressFile) && isfile(curriculumFile), ...
