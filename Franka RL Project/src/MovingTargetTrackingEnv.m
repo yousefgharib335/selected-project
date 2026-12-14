@@ -342,6 +342,23 @@ classdef MovingTargetTrackingEnv < rl.env.MATLABEnvironment
         end
 
         function colliding = hasSelfCollision(this, q)
+            if verLessThan('matlab', '9.15')
+                % Older releases cannot pass an explicit list of skipped pairs.
+                if verLessThan('matlab', '9.13')
+                    [~, distances] = checkCollision(this.Robot, q, 'Exhaustive', 'on');
+                else
+                    [~, distances] = checkCollision(this.Robot, q, ...
+                        'Exhaustive', 'on', 'SkippedSelfCollisions', 'adjacent');
+                end
+                names = [this.Robot.BodyNames, {this.Robot.Base.Name}];
+                [found, indices] = ismember(string(this.skippedSelfCollisionPairs), string(names));
+                assert(all(found(:)), 'The Panda collision body names do not match.');
+                skipped = sub2ind(size(distances), indices(:, 1), indices(:, 2));
+                mirrored = sub2ind(size(distances), indices(:, 2), indices(:, 1));
+                distances([skipped; mirrored]) = Inf;
+                colliding = any(isnan(distances(:)));
+                return
+            end
             colliding = checkCollision(this.Robot, q, ...
                 "SkippedSelfCollisions", this.skippedSelfCollisionPairs);
         end
