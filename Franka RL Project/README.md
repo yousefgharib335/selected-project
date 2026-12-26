@@ -13,9 +13,42 @@ plotLearningCurves   % run after BOTH agents exist; reward curves and stability 
 evaluateComparison   % final frozen policies and IK on the same 30 cases
 ```
 
+## Retrain DDPG on another laptop
+
+Open the Franka RL Project folder in MATLAB R2026b and run:
+
+```matlab
+setupProject
+[agent, stats, runDir] = trainDDPG();
+```
+
+Each call starts from scratch and prints its output directory under
+`results/current/ddpg_runs/<timestamp>`. Keep this entire folder when transferring
+the run. The published agents and previous runs stay in place.
+
+- `ddpg_progress.csv` records every training episode. The budget is 300,000 training steps.
+- `checkpoints/` keeps snapshots at episode boundaries crossing each 5,000-step mark.
+- `ddpg_tuning.csv` logs 10 fixed full-task cases every 10,000 steps with exploration
+  off and seed 6029. This adds runtime. Tuning steps do not count toward training.
+- `ddpg_best.mat` holds the snapshot with most successes, then fewest violations,
+  then lowest mean final-window error among completed cases. Exact ties keep the
+  earlier snapshot. Check the CSV since even the best may have zero successes.
+- `ddpg_agent.mat` is the completed full-budget model. Use it for the formal comparison.
+
+The default comparison and plots read the original results directory. To compare
+the new run after tuning is finished, use the returned runDir and the existing TD3:
+
+```matlab
+cfg = teamConfig();
+copyfile(fullfile(cfg.resultsDir,"td3_agent.mat"), runDir);
+cfg.resultsDir = runDir;
+plotLearningCurves(cfg)
+evaluateComparison(cfg)
+```
+
 Full training, final evaluation, plots and the written results discussion must still
 be completed before claiming learned performance or submission readiness. Training
-is computationally expensive. Existing final agents are never overwritten. Archive
+is computationally expensive. Existing final agents are never overwritten. For TD3, archive
 a completed run before starting again. Outputs are in `results/current`.
 See the [results index](results/README.md) for the saved validation, pilots and earlier runs.
 
@@ -106,7 +139,8 @@ deterministic policy gradients through the critic. DDPG has one critic and updat
 the actor at every update. TD3 uses twin critics, the minimum target Q, target-policy
 smoothing, actor updates every 10 critic updates and target updates every two updates.
 Both learn every environment step with one mini-batch per update after 3000 warm-up
-steps, using batch size 256, actor learning rate 1e-5, critic learning rate 3e-4 and
+steps, using batch size 256. TD3 uses actor/critic rates 1e-5 and 3e-4.
+DDPG defaults to 3e-6 and 1e-4 via ddpgTrainingConfig. Both use
 gradient clipping at 1. Both explore with Gaussian
 noise: standard deviation 0.001 rad, floor 0.0002 rad, decay 1e-5. TD3 target noise is
 0.001 rad clipped to +/-0.002 rad. These algorithmic differences permit investigating

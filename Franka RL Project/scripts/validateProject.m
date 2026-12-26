@@ -1,5 +1,5 @@
-function results = validateProject()
-cfg = teamConfig();
+function results = validateProject(cfg)
+if nargin == 0, cfg = teamConfig(); end
 if ~isfolder(cfg.resultsDir), mkdir(cfg.resultsDir); end
 results = runtests(fullfile(cfg.projectRoot, "tests"));
 save(fullfile(cfg.resultsDir, "validation.mat"), "results");
