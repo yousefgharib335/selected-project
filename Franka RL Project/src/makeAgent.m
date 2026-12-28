@@ -2,6 +2,9 @@ function agent = makeAgent(algorithm, env, cfg)
 % Both deterministic actors and all critics start with two 128-unit ReLU layers.
 algorithm = upper(string(algorithm));
 assert(any(algorithm == ["TD3", "DDPG"]), "Choose TD3 or DDPG.");
+if algorithm == "DDPG"
+    cfg = ddpgTrainingConfig(cfg);
+end
 obs = getObservationInfo(env);
 act = getActionInfo(env);
 [observationScale, observationBias] = observationScaling(cfg);

@@ -22,6 +22,17 @@ setupProject
 [agent, stats, runDir] = trainDDPG();
 ```
 
+DDPG uses fixed actor and critic learning rates of `3e-6` and `1e-4`.
+The shared trainer and agent builder apply these even when passed `teamConfig()`
+directly. An explicit conflicting actor rate in `trainDDPG` or `calibrateDDPG`
+stops the call. TD3 keeps its own settings.
+
+Check for `DDPG verified: actor 3e-06, critic 0.0001` followed by the intended
+output folder before leaving the laptop. MATLAB may format the numbers differently.
+The validation tests also run a short DDPG example in a temporary folder.
+If the full run lacks this message, check `which trainDDPG -all`,
+`which trainTrackingAgent -all` and `which makeAgent -all` for outdated copies.
+
 Each call starts from scratch and prints its output directory under
 `results/current/ddpg_runs/<timestamp>`. Keep this entire folder when transferring
 the run. The published agents and previous runs stay in place.
@@ -140,7 +151,7 @@ the actor at every update. TD3 uses twin critics, the minimum target Q, target-p
 smoothing, actor updates every 10 critic updates and target updates every two updates.
 Both learn every environment step with one mini-batch per update after 3000 warm-up
 steps, using batch size 256. TD3 uses actor/critic rates 1e-5 and 3e-4.
-DDPG defaults to 3e-6 and 1e-4 via ddpgTrainingConfig. Both use
+DDPG enforces 3e-6 and 1e-4 via ddpgTrainingConfig. Both use
 gradient clipping at 1. Both explore with Gaussian
 noise: standard deviation 0.001 rad, floor 0.0002 rad, decay 1e-5. TD3 target noise is
 0.001 rad clipped to +/-0.002 rad. These algorithmic differences permit investigating

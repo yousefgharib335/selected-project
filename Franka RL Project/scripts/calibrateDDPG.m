@@ -7,9 +7,10 @@ arguments
 end
 assert(~isempty(regexp(name, '^[A-Za-z0-9_-]+$', 'once')), ...
     "Use letters, numbers, underscores, or hyphens for the run name.");
-cfg = teamConfig();
+cfg = ddpgTrainingConfig(teamConfig());
+assert(actorLearnRate == cfg.actorLearnRate, "Franka:FixedDDPGRate", ...
+    "DDPG actor rate is fixed at %.2g. Use this rate for calibration.", cfg.actorLearnRate);
 cfg.budgetSteps = steps;
-cfg.actorLearnRate = actorLearnRate;
 cfg.resultsDir = fullfile(cfg.projectRoot, "results", "diagnostics", "ddpg_" + name);
 assert(~isfolder(cfg.resultsDir), "Calibration already exists: %s", cfg.resultsDir);
 [agent, ~] = trainTrackingAgent("DDPG", cfg);

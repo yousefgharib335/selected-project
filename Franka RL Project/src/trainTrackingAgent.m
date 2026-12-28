@@ -3,6 +3,9 @@ function [agent, trainingStats] = trainTrackingAgent(algorithm, cfg)
 algorithm = upper(string(algorithm));
 assert(isscalar(algorithm) && any(algorithm == ["TD3", "DDPG"]), ...
     "Choose TD3 or DDPG.");
+if algorithm == "DDPG"
+    cfg = ddpgTrainingConfig(cfg);
+end
 if ~isfolder(cfg.resultsDir), mkdir(cfg.resultsDir); end
 destination = fullfile(cfg.resultsDir, lower(algorithm) + "_agent.mat");
 assert(~isfile(destination), "Refusing to overwrite an existing trained agent: %s", destination);
@@ -11,6 +14,14 @@ restoreThreads = onCleanup(@() maxNumCompThreads(previousThreads));
 rng(cfg.trainSeed, "twister");
 [env, model] = createTrackingEnvironment(cfg);
 agent = makeAgent(algorithm, env, cfg);
+if algorithm == "DDPG"
+    actorRate = agent.AgentOptions.ActorOptimizerOptions.LearnRate;
+    criticRate = agent.AgentOptions.CriticOptimizerOptions.LearnRate;
+    assert(actorRate == cfg.actorLearnRate && criticRate == cfg.criticLearnRate, ...
+        "Franka:DDPGOptimizerMismatch", "DDPG optimizer rates differ from the saved configuration.");
+    fprintf("DDPG verified: actor %.2g, critic %.2g. Output: %s\n", ...
+        actorRate, criticRate, cfg.resultsDir);
+end
 % rlFunctionEnv validation has already run; start the counted run here.
 model.setStepBudget(cfg.budgetSteps);
 model.configureCurriculum(cfg);

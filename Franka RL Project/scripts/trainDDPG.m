@@ -3,7 +3,8 @@ function [agent, trainingStats, runDir] = trainDDPG(actorLearnRate)
 cfg = ddpgTrainingConfig(teamConfig());
 if nargin > 0
     validateattributes(actorLearnRate, {'numeric'}, {'scalar', 'real', 'finite', 'positive'});
-    cfg.actorLearnRate = actorLearnRate;
+    assert(actorLearnRate == cfg.actorLearnRate, "Franka:FixedDDPGRate", ...
+        "DDPG actor rate is fixed at %.2g. Run trainDDPG() without arguments.", cfg.actorLearnRate);
 end
 runDir = fullfile(cfg.resultsDir, "ddpg_runs", string(datetime("now",Format="yyyyMMdd_HHmmss_SSS")));
 assert(~isfolder(runDir), "Run folder already exists.");
