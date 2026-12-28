@@ -5,6 +5,7 @@ projectRoot = fileparts(mfilename("fullpath"));
 addpath(projectRoot);
 addpath(fullfile(projectRoot, "src"));
 addpath(fullfile(projectRoot, "robot"));
+addpath(fullfile(projectRoot, "training"));
 addpath(genpath(fullfile(projectRoot, "scripts")));
 addpath(fullfile(projectRoot, "progress 2"));
 

@@ -1,13 +1,11 @@
 # Results
 
-| Folder | Contents |
+| Location | What to use it for |
 | --- | --- |
-| [`current/`](current/) | Formal run output. GitHub includes the completed 300,000-step TD3 agent, checkpoint, evaluation traces, curriculum and training logs, and validation results. MATLAB also writes new run artifacts here. Git ignores new, untracked outputs in this folder. |
-| [validation/](validation/) | Saved implementation checks, including the 20-test result and the robot visualization, code analysis and training smoke-test logs. |
-| [diagnostics/](diagnostics/) | Calibration runs, frozen pilot policies and their validation results. Raw calibration logs are in `diagnostics/logs/`. Early TD3 console logs and a partial progress file are in `diagnostics/early_training/`. |
-| [historical/](historical/) | Earlier TD3 agents and their evaluations. These used 16 observations and are incompatible with the current environment's 24 observations. |
+| [current](current/) | Saved 300,000-step TD3 and DDPG agents, checkpoints, training logs, validation and the [30-case comparison](current/comparison_summary.csv). |
+| `current/ddpg_runs/<timestamp>/` | New independent DDPG runs. MATLAB creates each folder locally when training starts. |
+| [validation](validation/) | Earlier test records, robot checks, code analysis and smoke tests. |
+| [diagnostics](diagnostics/) | Pilot policies, frozen-policy checks and training diagnostics. See [calibration notes](../docs/CALIBRATION_REPORT.md). |
+| [historical](historical/README.md) | Previous experiments kept separately from the comparison. |
 
-The accepted pilot evidence is in `diagnostics/td3_curriculum_pilot_e/` and
-`diagnostics/ddpg_v3_pilot/`. Each includes an independent maximum-speed validation
-folder. For budgets, settings and results, see the
-[calibration report](../docs/CALIBRATION_REPORT.md).
+New untracked files under `current` stay local. The local comparison plots are `learning_curves.png` and `learning_curves.fig`, with statistics in `learning_stability.csv`. See [Progress 4](../progress%204/README.md) for the exact run used in the comparison.

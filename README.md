@@ -1,32 +1,36 @@
-# Selected Project
+# Franka Panda moving-target tracking
 
-MCT464 Selected Topics in Robotics & AI, Fall 2026. Simulate moving-target tracking with a Franka Emika Panda and compare TD3, DDPG, and inverse kinematics.
+MCT464 · Selected Topics in Robotics and Artificial Intelligence · Fall 2026
 
-## Run on another computer
+## Find a submission
 
-1. Accept the owner's invitation to this private repository. Clone with GitHub Desktop or run:
+| Milestone | Report or working material |
+| --- | --- |
+| 1 · Robot setup and RL formulation | [Submission PDF](Franka%20RL%20Project/progress%201/Progress_1_Franka_Panda_Final_Progress2.pdf) |
+| 2 · Environment and random baseline | [Submission PDF](Franka%20RL%20Project/progress%202/Progress_2_Franka_Panda_Submission.pdf) · [Validation and demo scripts](Franka%20RL%20Project/progress%202/) |
+| 3 · TD3 training | [Submission PDF](Franka%20RL%20Project/progress%203/Progress_3_Franka_Panda_Submission.pdf) · [Demo, model and evidence](Franka%20RL%20Project/progress%203/README.md) |
+| 4 · DDPG, TD3 and inverse kinematics | [Comparison and run notes](Franka%20RL%20Project/progress%204/README.md) · Final report pending |
 
-   ```sh
-   git clone https://github.com/yousefgharib335/selected-project.git
-   ```
+[Course description](Franka%20RL%20Project/docs/course/RL%20Franka%20Panda%20Project%20Description.pdf) · [Milestone requirements](Franka%20RL%20Project/docs/course/Progress.pdf)
 
-2. Install MATLAB R2026b with Robotics System Toolbox, Reinforcement Learning Toolbox, and Deep Learning Toolbox. Set MATLAB's Current Folder to `Franka RL Project` inside the clone.
-3. Run the robot demonstration and validation:
+## Run the simulation
 
-   ```matlab
-   setupProject
-   main
-   validateProject
-   ```
+Open `Franka RL Project` in MATLAB R2026b with Robotics System Toolbox, Reinforcement Learning Toolbox and Deep Learning Toolbox. Run the following commands to display the robot.
 
-MATLAB loads the Panda model from Robotics System Toolbox. All project paths are relative to the clone.
+```matlab
+setupProject
+main
+```
 
-## Training and reports
+Use `setupProject` to load the active paths. Adding every subfolder can put archived functions on the MATLAB path.
 
-Use `trainTD3` and `trainDDPG` for the full 300,000-step runs. After both finish, run `plotLearningCurves` and `evaluateComparison`. New MATLAB results are saved locally in `Franka RL Project/results/current`, which Git ignores. Saved calibration and validation records are included for reference.
+| Folder inside Franka RL Project | Purpose |
+| --- | --- |
+| [training](Franka%20RL%20Project/training/) | Start a new TD3 or DDPG run |
+| [src](Franka%20RL%20Project/src/) | Environment, agents, controllers and shared training code |
+| [scripts](Franka%20RL%20Project/scripts/) | Validation, pilots, evaluation and plotting |
+| [robot](Franka%20RL%20Project/robot/) and [tests](Franka%20RL%20Project/tests/) | Forward kinematics and automated checks |
+| [results](Franka%20RL%20Project/results/README.md) | Saved policies, evaluation tables, diagnostics and archived runs |
+| [docs](Franka%20RL%20Project/docs/) | Course files, starter reference, calibration and supporting evidence |
 
-- [MATLAB project guide](Franka%20RL%20Project/README.md)
-- [Progress 1 report](Progress_1_Franka_Panda_Final_Progress2.pdf)
-- [Progress 2 report](Franka%20RL%20Project/docs/progress-2/Progress_2_Franka_Panda.pdf)
-- [Assignment brief](RL%20Franka%20Panda%20Project%20Description.pdf)
-- [Progress milestones](Progress.pdf)
+Read the [MATLAB guide](Franka%20RL%20Project/README.md) before starting a full run. The separate [MATLAB 2022 package](https://github.com/yousefgharib335/ta-2022) is maintained independently.

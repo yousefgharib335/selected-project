@@ -1,6 +1,7 @@
 # Historical results
 
-Final agents, CSV/MAT evaluation results and the old comparison log are preserved for
-provenance. Intermediate Agent<number>.mat checkpoints were removed as redundant.
-These runs used earlier task settings and 16-element observations. They are incompatible
-with the current 24-element observation and must not be used in the final comparison.
+Use [current](../current/) for the saved formal comparison.
+
+- [DDPG · December 27, 2026](ddpg_20261227_160003/) was imported from `DDPG_New_20261227_160003`. The [curriculum](ddpg_20261227_160003/ddpg_curriculum.csv) ends at stage 2. The [training log](ddpg_20261227_160003/ddpg_progress.csv) ends at 300,000 steps. Actor and critic rates were `1e-5` and `3e-4`.
+- The local folder `ddpg_actor_1e5` holds an earlier resumed DDPG run and its own comparison files.
+- The older TD3 folders use 16 observations. The current environment requires 24. Keep these models separate from current evaluation.

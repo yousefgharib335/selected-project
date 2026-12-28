@@ -57,13 +57,10 @@ plotLearningCurves(cfg)
 evaluateComparison(cfg)
 ```
 
-Full training, final evaluation, plots and the written results discussion must still
-be completed before claiming learned performance or submission readiness. Training
-is computationally expensive. Existing final agents are never overwritten. For TD3, archive
-a completed run before starting again. Outputs are in `results/current`.
+The [Progress 4 notes](progress%204/README.md) identify the saved comparison and archived runs. Existing final agents are protected. Archive the existing TD3 run before starting another full TD3 run.
 See the [results index](results/README.md) for the saved validation, pilots and earlier runs.
 
-The [Progress 2 report](docs/progress-2/Progress_2_Franka_Panda.pdf) includes the
+The [Progress 2 submission report](progress%202/Progress_2_Franka_Panda_Submission.pdf) includes the
 reset and constraint checks, action-sequence plots and random-policy baseline.
 The random policy completed all 30 episodes without joint-limit or self-collision
 violations (100% completion). None stayed within 2 cm on every sample of the
