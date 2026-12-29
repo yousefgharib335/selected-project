@@ -8,4 +8,4 @@
 | [diagnostics](diagnostics/) | Pilot policies, frozen-policy checks and training diagnostics. See [calibration notes](../docs/CALIBRATION_REPORT.md). |
 | [historical](historical/README.md) | Previous experiments kept separately from the comparison. |
 
-New untracked files under `current` stay local. The local comparison plots are `learning_curves.png` and `learning_curves.fig`, with statistics in `learning_stability.csv`. See [Progress 4](../progress%204/README.md) for the exact run used in the comparison.
+New untracked outputs in `current` stay local. The [Progress 4 evidence](../progress%204/evidence/) publishes the additional checkpoints, tuning records and learning curves. See the [run notes](../progress%204/README.md) for the full comparison.

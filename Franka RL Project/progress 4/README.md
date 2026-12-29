@@ -1,19 +1,17 @@
 # Progress 4 · Controller comparison
 
-The final report is pending. The table summarizes the [saved 30-case comparison](../results/current/comparison_summary.csv). The [case records](../results/current/comparison_cases.csv) include every failure.
+The [published comparison](../results/current/comparison_summary.csv) uses 30 shared moving-target cases with seed 918273645. Each controller completed 400 steps in every case. The [per-case results](../results/current/comparison_cases.csv) include the constraint checks and final-window errors.
 
-| Controller | Successes | Joint-limit violations | Self-collisions |
-| --- | ---: | ---: | ---: |
-| TD3 | 30/30 | 0 | 0 |
-| DDPG | 0/30 | 30 | 0 |
-| Inverse kinematics | 30/30 | 0 | 0 |
+| Controller | Successes | Joint limits | Self-collisions | Mean error over final 5 s (mm) |
+| --- | ---: | ---: | ---: | ---: |
+| TD3 | 30/30 | 0 | 0 | 0.07569 |
+| DDPG | 30/30 | 0 | 0 | 0.07410 |
+| Inverse kinematics | 30/30 | 0 | 0 | 0.00001658 |
 
-## Which run produced these numbers?
+## DDPG run
 
-- [Current DDPG training log](../results/current/ddpg_progress.csv) records 1,011 episodes and 300,000 steps. This agent reached stage 3. The comparison above uses this agent.
-- [December 27 DDPG run](../results/historical/ddpg_20261227_160003/) records 1,235 episodes and 300,000 steps. It stopped at stage 2 with the older learning rates. Its folder contains no 30-case evaluation.
-- The local folder `archive/resumed-ddpg` contains a draft, plot, session transcript and source snapshots for an earlier resumed run. Use the active [comparison script](../scripts/evaluateComparison.m) and [IK controller](../src/ikController.m) for new work.
+The [final agent](../results/current/ddpg_agent.mat) comes from `resume5200_20261229_082628_370`. Training resumed at 5,200 steps. The [full log](../results/current/ddpg_progress.csv) covers 752 episodes and 300,000 steps including the 294,800-step resumed segment. The actor and critic rates were `3e-6` and `1e-4`. [Stage 3](../results/current/ddpg_curriculum.csv) started at step 90,345.
 
-## Next run
+The [tuning scores](evidence/ddpg_tuning.csv) use ten separate cases. The [best checkpoint](evidence/ddpg_best.mat) matches the [final checkpoint](../results/current/ddpg_checkpoint.mat). The [checkpoint history](evidence/checkpoints/) includes 59 saved models and 30 tuning tables. The [learning curves](evidence/learning_curves.png) and [stability statistics](evidence/learning_stability.csv) cover both complete training histories.
 
-Follow the [training guide](../README.md#retrain-ddpg-on-another-laptop). Check for actor rate `3e-6` and critic rate `1e-4`. Keep the full timestamped run directory, including tuning scores and checkpoints. Use the tuning cases for model selection and keep the 30 comparison cases separate.
+The [December 26 backup](../results/historical/ddpg_3e6_20261226/) contains the previous 0/30 comparison. The [December 27 run](../results/historical/ddpg_20261227_160003/) ended at stage 2. The local archived draft describes an earlier experiment. The final report remains pending.

@@ -7,9 +7,7 @@ for k = 1:2
     path = fullfile(cfg.resultsDir, names(k) + "_agent.mat");
     assert(isfile(path), "Train both algorithms before final evaluation: %s", path);
     models{k} = load(path);
-    assert(models{k}.trainingStats.TotalAgentSteps(end) == cfg.budgetSteps && ...
-        models{k}.actualEnvironmentSteps == cfg.budgetSteps, ...
-        "Saved agent did not complete the configured training budget.");
+    trainingHistoryForRun(models{k}, cfg, names(k));
     fields = ["dt", "maxSteps", "maxIncrement", "box", "posTol", ...
         "maxTargetSpeed", "trainSeed", "evalSeed", "budgetSteps", ...
         "trackingRewardScale", "progressRewardWeight", "discountFactor", ...
@@ -23,6 +21,9 @@ end
 caseFile = fullfile(cfg.resultsDir, "evaluation_cases.mat");
 if isfile(caseFile)
     saved = load(caseFile, "cases", "caseConfig");
+    % A transferred run may have different absolute paths on this computer.
+    saved.caseConfig.projectRoot = cfg.projectRoot;
+    saved.caseConfig.resultsDir = cfg.resultsDir;
     assert(isequaln(saved.caseConfig, cfg), "Evaluation case configuration differs.");
     cases = saved.cases;
 else

@@ -8,8 +8,7 @@ layout = tiledlayout(fig, 2, 1);
 rows = cell(2, 1);
 for index = 1:2
     data = load(fullfile(cfg.resultsDir, lower(names(index)) + "_agent.mat"));
-    reward = double(data.trainingStats.EpisodeReward(:));
-    steps = cumsum(double(data.trainingStats.EpisodeSteps(:)));
+    [steps, reward] = trainingHistoryForRun(data, cfg, names(index));
     window = min(25, numel(reward));
     ax = nexttile(layout);
     plot(ax, steps, reward, "Color", [0.75 0.75 0.75]); hold(ax, "on");

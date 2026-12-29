@@ -1,0 +1,4 @@
+stage,startStep,maxTargetSpeed,seed,promotionSuccessRate
+1,0,0,2029,NaN
+2,30000,0.003,2029,1
+3,90000,0.01,2029,1
