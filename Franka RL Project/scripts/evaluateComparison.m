@@ -21,8 +21,10 @@ end
 % Validate both agents against their original configuration before switching cases.
 if useHoldout
     original = load(fullfile(cfg.resultsDir, "evaluation_cases.mat"), "cases");
-    seed = 731482619;
-    assert(~ismember(seed,[cfg.trainSeed cfg.validationSeed cfg.evalSeed]));
+    seed = cfg.holdoutSeed;
+    validateattributes(seed, {'numeric'}, {'scalar','integer','>=',0,'<=',2^32-1});
+    assert(~ismember(seed,[cfg.trainSeed cfg.validationSeed cfg.evalSeed]), ...
+        "Holdout seed must differ from training, tuning and course seeds.");
     assert(cfg.numEvalCases == 30 && numel(original.cases) == 30);
     cfg.evalSeed = seed;
     cfg.resultsDir = fullfile(cfg.projectRoot, "progress 4", "evidence", "holdout_" + string(seed));
@@ -37,6 +39,11 @@ if isfile(caseFile)
     % A transferred run may have different absolute paths on this computer.
     saved.caseConfig.projectRoot = cfg.projectRoot;
     saved.caseConfig.resultsDir = cfg.resultsDir;
+    % Older case files store only the active seed in evalSeed. Always
+    % compare that seed, even when the new metadata field is absent.
+    if ~useHoldout || ~isfield(saved.caseConfig, "holdoutSeed")
+        saved.caseConfig.holdoutSeed = cfg.holdoutSeed;
+    end
     assert(isequaln(saved.caseConfig, cfg), "Evaluation case configuration differs.");
     cases = saved.cases;
 else

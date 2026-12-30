@@ -5,12 +5,14 @@ if nargin == 0, exportFigure = false; end
 state = rng;
 restore = onCleanup(@() rng(state));
 cfg=teamConfig();
-folder=fullfile(cfg.projectRoot,'progress 4','evidence','holdout_731482619');
+assert(~ismember(cfg.holdoutSeed,[cfg.trainSeed cfg.validationSeed cfg.evalSeed]));
+folder=fullfile(cfg.projectRoot,"progress 4","evidence","holdout_" + string(cfg.holdoutSeed));
 s=load(fullfile(folder,'comparison.mat'));
 disp(s.hardware)
-assert(s.cfg.evalSeed==731482619 && s.cfg.numEvalCases==30)
+assert(s.cfg.evalSeed==cfg.holdoutSeed && s.cfg.numEvalCases==cfg.numEvalCases)
 a=load(fullfile(folder,'evaluation_cases.mat'));
 b=load(fullfile(cfg.resultsDir,'evaluation_cases.mat'));
+assert(a.caseConfig.evalSeed==cfg.holdoutSeed && b.caseConfig.evalSeed==cfg.evalSeed)
 assert(isequaln(s.cases,a.cases))
 d=s.caseTable;
 assert(height(d)==90 && all(d.ReachedFullCurriculum))
@@ -44,7 +46,7 @@ rng(cfg.validationSeed,'twister');
 allPrior=b.cases;
 for experiment=1:3
     if experiment==2, rng(cfg.validationSeed,'twister');end
-    if experiment==3, rng(s.cfg.evalSeed,'twister');end
+    if experiment==3, rng(cfg.holdoutSeed,'twister');end
     for k=1:10+20*(experiment==3)
         reset(model);
         c=struct('q',model.q,'targetStart',model.targetStart,'targetVelocity',model.targetVelocity);

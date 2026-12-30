@@ -137,8 +137,9 @@ diagnostics through `LoggedSignals` in its step/reset callbacks.
 
 Both methods use training seed 2029, identical task/reward, two 128-unit ReLU hidden
 layers per actor/critic, and exactly 300,000 cumulative steps including failed steps.
-Validation uses seed 6029. Reserved final evaluation seed: 918273645. The previous
-evaluation seed was used by old tests, so it is not reused for the final comparison.
+Validation uses seed 6029. In [teamConfig.m](teamConfig.m), `cfg.evalSeed` (918273645)
+selects the original course cases and `cfg.holdoutSeed` (731482619) selects the
+independent cases generated after the controllers were frozen.
 No IK or planning runs in either RL learning loop.
 
 TD3 and DDPG are off-policy deterministic actor-critic methods for continuous actions.
@@ -193,9 +194,11 @@ count as successes. Training time, hardware, curriculum and episode statistics a
 
 ## Evaluation and reporting
 
-After both agents exist and all tuning choices are frozen, `evaluateComparison` generates
-the reserved 30 cases once using only the evaluation seed, saves them, and uses them
-for both frozen actors and IK. Actors run directly without exploration or learning.
+By default, `evaluateComparison` uses the 30 course cases. The call
+`evaluateComparison(teamConfig(), true)` selects the 30 holdout cases in a separate
+folder. Use `validateHoldoutComparison` to check the saved evidence without overwriting it.
+See [Progress 4](progress%204/README.md) for replication instructions. Both evaluations
+use frozen actors without exploration or learning, and IK on the same cases.
 The Robotics System Toolbox IK baseline targets the next moving-target position with
 orientation unrestricted, clips increments to 0.01 rad, disables random solver restarts,
 and uses exactly the same constraint checks and episode scoring.

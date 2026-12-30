@@ -15,7 +15,8 @@ classdef TestProjectWorkflow < matlab.unittest.TestCase
             testCase.verifyEqual(cfg.finalWindowSteps, 100);
             testCase.verifyEqual(cfg.budgetSteps, 300000);
             testCase.verifyEqual(cfg.numEvalCases, 30);
-            testCase.verifyNotEqual(cfg.trainSeed, cfg.evalSeed);
+            testCase.verifyNumElements(unique([cfg.trainSeed cfg.validationSeed ...
+                cfg.evalSeed cfg.holdoutSeed]), 4);
             maximumValidCost = (1 + 0.01*7*2^2 + 0.01) / ...
                 (1-cfg.discountFactor) + cfg.progressRewardWeight;
             testCase.verifyGreaterThan(cfg.failurePenalty, maximumValidCost);
@@ -209,6 +210,9 @@ classdef TestProjectWorkflow < matlab.unittest.TestCase
             testCase.verifyTrue(isfile(fullfile(cfg.resultsDir, "comparison.mat")));
             testCase.verifyTrue(isfile(fullfile(cfg.resultsDir, "comparison_summary.csv")));
             saved = load(fullfile(cfg.resultsDir, "evaluation_cases.mat"));
+            % Pre-holdout case files only contain the active evalSeed.
+            saved.caseConfig = rmfield(saved.caseConfig, "holdoutSeed");
+            save(fullfile(cfg.resultsDir, "evaluation_cases.mat"), "-struct", "saved");
             [repeat, ~] = evaluateComparison(cfg);
             savedAgain = load(fullfile(cfg.resultsDir, "evaluation_cases.mat"));
             testCase.verifyEqual(savedAgain.cases, saved.cases);

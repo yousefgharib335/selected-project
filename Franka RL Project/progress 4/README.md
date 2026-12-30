@@ -4,7 +4,7 @@
 
 ## Independent check on 30 new cases
 
-Seed **731482619** was fixed after both policies were frozen. All three controllers used the same 30 new joint configurations, starting targets and velocities. The [MATLAB verification](../scripts/validateHoldoutComparison.m) reproduced all cases and checked the 90 traces. No new case matched a course case or either tuning sequence.
+[teamConfig.m](../teamConfig.m) defines `cfg.holdoutSeed = 731482619`. We selected this seed after freezing the policies, before evaluating the new cases. The original run used the same value directly in the evaluator. The saved MAT files record the active seed in `evalSeed`. All three controllers used the same 30 new joint configurations, starting targets and velocities. The [MATLAB verification](../scripts/validateHoldoutComparison.m) reproduced all cases and checked the 90 traces. No new case matched a course case or either tuning sequence.
 
 | Controller | Successes | Joint limits | Self-collisions | Mean error over final 5 s (mm) | Mean episode wall time (s) |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -22,7 +22,7 @@ From the MATLAB project folder, run `setupProject` and `validateHoldoutCompariso
 
 Earlier results were known before a DDPG learning-rate change. These cases provide the original comparison and are reported separately from the new check.
 
-The [published comparison](../results/current/comparison_summary.csv) uses 30 shared moving-target cases with seed 918273645. Each controller completed 400 steps in every case. The [per-case results](../results/current/comparison_cases.csv) include the constraint checks and final-window errors.
+The [published comparison](../results/current/comparison_summary.csv) uses 30 shared moving-target cases with `cfg.evalSeed = 918273645` from the same configuration file. Each controller completed 400 steps in every case. The [per-case results](../results/current/comparison_cases.csv) include the constraint checks and final-window errors.
 
 | Controller | Successes | Joint limits | Self-collisions | Mean error over final 5 s (mm) |
 | --- | ---: | ---: | ---: | ---: |
