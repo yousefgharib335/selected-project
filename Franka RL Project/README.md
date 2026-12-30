@@ -11,7 +11,40 @@ trainTD3             % validate, then train ONLY TD3 for 300,000 steps
 trainDDPG            % validate, then train ONLY DDPG for 300,000 steps
 plotLearningCurves   % run after BOTH agents exist; reward curves and stability CSV
 evaluateComparison   % final frozen policies and IK on the same 30 cases
+runMotionPlanner(1)  % plan, replay and plot one stored moving-target case
 ```
+
+## Motion planning demo
+
+Run from this folder with MATLAB. Select any saved case from 1 to 30.
+
+```matlab
+setupProject
+[metrics, plan, trace] = runMotionPlanner(1);
+disp(metrics)
+figure
+plot(plan.time, plan.q(:,1:7))  % optional joint angles in radians
+```
+
+[runMotionPlanner](scripts/runMotionPlanner.m) reads the saved case from seed
+731482619. Pass `false` as the second argument to suppress its figure.
+The [planner](src/planPandaMotion.m) computes the full path before playback.
+It blends the starting hand position into the known moving target with a
+quintic polynomial over 8, 16, 32 or 64 steps. Each reference is converted to
+joint increments with the same damped IK calculation as the reactive controller.
+If the direct approaches fail, the planner tries positive and negative joint
+velocity preferences to change posture while following the hand reference.
+
+The first feasible candidate must respect joint angles, step bounds, final-window
+accuracy and the simulator's self-collision checks at all sampled poses. If the
+search fails, playback does not start. The finite search can miss feasible paths.
+Checks cover discrete simulation poses only. The model has no external obstacles.
+The planner assumes a known constant velocity and stops on joint-state drift.
+
+`plan.q` contains 401 configurations including the starting pose. `plan.actions`
+contains 400 rows of seven increments. `metrics.PlanningSeconds` measures the
+search and `metrics.WallSeconds` measures simulation playback. This demo leaves
+training, the three-controller comparison and saved evidence unchanged.
 
 ## Retrain DDPG on another laptop
 
