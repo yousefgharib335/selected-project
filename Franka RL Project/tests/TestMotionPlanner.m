@@ -43,6 +43,12 @@ classdef TestMotionPlanner < matlab.unittest.TestCase
             testCase.verifyError(@() planPandaMotion(model,task),'PandaPlan:NoPath');
             testCase.verifyEqual(model.stepCount,0);
             testCase.verifyEqual(model.q,task.q);
+            [metrics,trace] = runPlannedIK(model,task);
+            testCase.verifyEqual(metrics.Status,"no-feasible-plan");
+            testCase.verifyFalse(metrics.Success);
+            testCase.verifyEqual(metrics.Steps,0);
+            testCase.verifyEmpty(trace.appliedActions);
+            testCase.verifyEmpty(trace.plan);
         end
     end
 end

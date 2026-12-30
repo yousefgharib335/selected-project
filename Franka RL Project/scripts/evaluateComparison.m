@@ -35,12 +35,12 @@ end
 outputDir = cfg.resultsDir;
 if useHoldout || string(outputDir) == string(fullfile(cfg.projectRoot, "results", "current")) ...
         || isfile(fullfile(outputDir, "comparison.mat"))
-    outputDir = fullfile(outputDir, "custom_ik");
+    outputDir = fullfile(outputDir, "planned_ik");
     if ~isfolder(outputDir), mkdir(outputDir); end
 end
 if useHoldout
     assert(~isfile(fullfile(outputDir,"comparison.mat")), ...
-        "Custom holdout already recorded. Use a separate copy to reproduce it.");
+        "Planned IK holdout already recorded. Use a separate copy to reproduce it.");
 end
 [~, model] = createTrackingEnvironment(cfg);
 caseFile = fullfile(cfg.resultsDir, "evaluation_cases.mat");
@@ -87,12 +87,17 @@ for controllerIndex = 1:3
         policy = @(obs, ~) actorAction(frozen, obs);
         trainingSeconds = models{controllerIndex}.trainingWallSeconds;
     else
-        policy = @ikController;
         trainingSeconds = 0;
     end
     for caseIndex = 1:cfg.numEvalCases
-        [row, traces{controllerIndex, caseIndex}] = ...
-            runControllerEpisode(model, cases(caseIndex), policy);
+        if controllerIndex == 3
+            [row, traces{controllerIndex, caseIndex}] = runPlannedIK(model, cases(caseIndex));
+        else
+            [row, traces{controllerIndex, caseIndex}] = ...
+                runControllerEpisode(model, cases(caseIndex), policy);
+            row.PlanningSeconds = 0;
+            row.ExecutionSeconds = row.WallSeconds;
+        end
         row.Controller = controllers(controllerIndex);
         row.Case = caseIndex;
         row.TrainingWallSeconds = trainingSeconds;
@@ -108,7 +113,7 @@ for controllerIndex = 1:3
 end
 caseTable = struct2table(vertcat(rows{:}));
 summaryRows = cell(3, 1);
-numericFields = ["Steps", "SimulatedSeconds", "WallSeconds", "EpisodeReward", ...
+numericFields = ["PlanningSeconds", "ExecutionSeconds", "Steps", "SimulatedSeconds", "WallSeconds", "EpisodeReward", ...
     "FinalWindowMeanError_M", "FinalWindowMaxError_M", "FinalPositionError_M", ...
     "MeanTrackingError_M", "MaxTrackingError_M", "MeanJointIncrement_Rad", ...
     "MaxJointIncrement_Rad", "SumSquaredActionDifferences"];
@@ -117,6 +122,7 @@ for index = 1:numel(controllers)
     subset = caseTable(caseTable.Controller == name, :);
     row = struct("Controller", name, "NumCases", height(subset), ...
         "SuccessRate", mean(subset.Success), ...
+        "PlanningFailures", sum(subset.Status == "no-feasible-plan"), ...
         "JointLimitViolations", sum(subset.JointLimitViolation), ...
         "CollisionViolations", sum(subset.CollisionViolation), ...
         "CompleteFinalWindows", sum(subset.FinalWindowComplete), ...
@@ -134,7 +140,7 @@ ranking = summaryTable(1:2, :);
 ranking = sortrows(ranking, ["SuccessRate", "Mean_FinalWindowMeanError_M"], ["descend", "ascend"]);
 betterRL = ranking.Controller(1);
 hardware = hardwareInfo();
-ikMethod = "Panda differential IK, damped least squares, lambda=0.001";
+ikMethod = "Full-horizon quintic motion planning with Panda differential IK, damped least squares, lambda=0.001";
 writetable(caseTable, fullfile(outputDir, "comparison_cases.csv"));
 writetable(summaryTable, fullfile(outputDir, "comparison_summary.csv"));
 save(fullfile(outputDir, "comparison.mat"), "caseTable", "summaryTable", ...

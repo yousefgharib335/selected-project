@@ -2,7 +2,43 @@
 
 [Progress 4 submission report](Progress_4_Franka_Panda_Submission.pdf)
 
-## Custom IK controller
+## Planned IK comparison
+
+The [three-controller evaluator](../scripts/evaluateComparison.m) runs the two
+frozen actors without planning. For IK, [runPlannedIK](../src/runPlannedIK.m)
+first plans all 400 increments, then executes them through the common simulator.
+Each controller receives the same saved starting pose, target and velocity.
+Seed 731482619 is a replay of the report cases, already known when the planner
+was written. The original report and the other comparisons below are unchanged.
+
+| Controller | Success | Mean error, 20 s (mm) | Mean error, last 5 s (mm) | Action variation (10⁻³ rad²) | Mean total time (s) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| TD3 | 30/30 | 0.09205 | 0.07663 | 0.47223 | 5.91 |
+| DDPG | 30/30 | 0.11250 | 0.07407 | 0.80741 | 6.58 |
+| Planned IK | 30/30 | 0.12782 | 0.00007577 | 0.04364 | 9.17 |
+
+All 90 simulations completed 400 steps with no joint-limit violations or self-collisions.
+All 30 plans were feasible. Planned IK had the least variation in joint commands and
+the lowest final-window error. TD3 had the lowest error over the entire episode,
+which includes the approach. IK took 4.14 s to plan and 5.04 s to execute on average
+(individually rounded). Timing is specific to this MATLAB R2026b run on an Intel i5-1240P.
+
+![Tracking, command variation and runtime](evidence/holdout_731482619/planned_ik/controller_comparison.png)
+
+[Summary](evidence/holdout_731482619/planned_ik/comparison_summary.csv) · [All trials](evidence/holdout_731482619/planned_ik/comparison_cases.csv) · [Plans, traces and hardware](evidence/holdout_731482619/planned_ik/comparison.mat)
+
+In MATLAB, run `setupProject` then `validateHoldoutComparison(false,true)` to
+check the recorded commands, errors, timing and case inputs. Use
+`runMotionPlanner(1)` to replay one case with plots. To repeat all three
+controllers in a separate project copy, move only the `planned_ik` output
+directory out of that copy and run `evaluateComparison(teamConfig(),true)`.
+The evaluator protects completed planned holdout results from overwriting.
+
+The CSV label `IK` in this directory means planned IK. `WallSeconds` adds
+`PlanningSeconds` and `ExecutionSeconds`. Both RL policies have zero planning
+time. An infeasible plan counts as a failed case with zero motion.
+
+## Reactive IK controller
 
 After `setupProject`, run `results = evaluateCustomIK();` to replay the 60 stored
 cases with the [custom controller](../src/ikController.m). The two sets were already
@@ -28,7 +64,7 @@ MATLAB's robot model for independent position measurement and collision checks.
 ## Original report and built-in solver results
 
 The PDF and both tables below describe the original MATLAB solver. To reproduce
-that version use commit `89790fc`. The current evaluator uses the custom solver.
+that version use commit `89790fc`. The current evaluator uses planned IK.
 
 ### Independent check on 30 new cases
 
@@ -44,7 +80,7 @@ See pages 8–10 and 14–16 of the report. Timing was measured on a different C
 
 [Summary](evidence/holdout_731482619/comparison_summary.csv) · [90 trials](evidence/holdout_731482619/comparison_cases.csv) · [Case inputs](evidence/holdout_731482619/evaluation_cases.mat) · [Traces and hardware](evidence/holdout_731482619/comparison.mat) · [Paired results](evidence/holdout_731482619/paired_cases.png)
 
-From the MATLAB project folder, run `setupProject` and `validateHoldoutComparison` to verify the original saved evidence. For a fresh three-controller comparison with custom IK, use `evaluateComparison(teamConfig(), true)` for the holdout or `evaluateComparison` for the course cases. These write to `custom_ik` under each evidence directory and protect the original results. A completed custom holdout cannot be overwritten.
+From the MATLAB project folder, run `setupProject` and `validateHoldoutComparison` to verify the original saved evidence.
 
 ## Original course cases
 

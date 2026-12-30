@@ -10,7 +10,7 @@ validateProject      % tests and saved validation evidence
 trainTD3             % validate, then train ONLY TD3 for 300,000 steps
 trainDDPG            % validate, then train ONLY DDPG for 300,000 steps
 plotLearningCurves   % run after BOTH agents exist; reward curves and stability CSV
-evaluateComparison   % final frozen policies and IK on the same 30 cases
+evaluateComparison   % frozen TD3, frozen DDPG and planned IK on the 30 course cases
 runMotionPlanner(1)  % plan, replay and plot one stored moving-target case
 ```
 
@@ -43,8 +43,9 @@ The planner assumes a known constant velocity and stops on joint-state drift.
 
 `plan.q` contains 401 configurations including the starting pose. `plan.actions`
 contains 400 rows of seven increments. `metrics.PlanningSeconds` measures the
-search and `metrics.WallSeconds` measures simulation playback. This demo leaves
-training, the three-controller comparison and saved evidence unchanged.
+search and `metrics.ExecutionSeconds` measures simulation playback. Their sum
+is `metrics.WallSeconds`. The demo and full comparison both call
+[`runPlannedIK`](src/runPlannedIK.m). Only the full comparison writes files.
 
 ## Retrain DDPG on another laptop
 
@@ -229,16 +230,18 @@ count as successes. Training time, hardware, curriculum and episode statistics a
 
 By default, `evaluateComparison` uses the 30 course cases. The call
 `evaluateComparison(teamConfig(), true)` selects the 30 holdout cases in a separate
-folder. Use `validateHoldoutComparison` to check the saved evidence without overwriting it.
+folder. Use `validateHoldoutComparison(false,true)` to verify the planned IK comparison.
+The no-argument validator still checks the original report.
 See [Progress 4](progress%204/README.md) for replication instructions. Both evaluations
 use frozen actors without exploration or learning, and IK on the same cases.
-The current [IK controller](src/ikController.m) computes a damped least-squares update
+Only the [IK branch](src/runPlannedIK.m) calls the [motion planner](src/planPandaMotion.m).
+It computes damped least-squares updates
 using our [Panda forward kinematics and position Jacobian](src/pandaHandKinematics.m).
 Orientation is unrestricted. Joint increments are capped at 0.01 rad and all controllers
 use the same constraint checks and episode scoring. The published PDF and original
 comparison files describe the earlier Robotics System Toolbox solver. New comparisons
-go in the respective `custom_ik` subfolders. Use `evaluateCustomIK()` to replay only
-the custom controller on both sets without writing files.
+go in the respective `planned_ik` subfolders for the two standard case sets.
+Use `evaluateCustomIK()` for the separate reactive IK baseline without planning.
 
 Every trial, including failures, stays in the per-case table and success denominator.
 Partial final windows cannot count as success. Unavailable final-window errors are NaN;

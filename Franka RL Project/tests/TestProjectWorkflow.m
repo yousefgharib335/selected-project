@@ -243,7 +243,12 @@ classdef TestProjectWorkflow < matlab.unittest.TestCase
             saved.caseConfig = rmfield(saved.caseConfig, "holdoutSeed");
             save(fullfile(cfg.resultsDir, "evaluation_cases.mat"), "-struct", "saved");
             [repeat, ~] = evaluateComparison(cfg);
-            rerun = load(fullfile(cfg.resultsDir, "custom_ik", "comparison.mat"));
+            rerun = load(fullfile(cfg.resultsDir, "planned_ik", "comparison.mat"));
+            testCase.verifyEqual(repeat.PlanningSeconds(1:4),zeros(4,1));
+            testCase.verifyTrue(all(repeat.PlanningSeconds(5:6)>0));
+            testCase.verifyEqual(repeat.WallSeconds,repeat.PlanningSeconds+repeat.ExecutionSeconds);
+            testCase.verifyTrue(isfield(rerun.traces{3,1},'plan'));
+            testCase.verifyFalse(isfield(rerun.traces{1,1},'plan'));
             testCase.verifyEqual(rerun.cases, saved.cases);
             testCase.verifyTrue(contains(rerun.ikMethod, "damped least squares"));
             initial = load(fullfile(cfg.resultsDir, "comparison.mat"), "caseTable");

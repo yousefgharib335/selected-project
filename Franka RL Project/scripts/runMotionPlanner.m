@@ -11,16 +11,15 @@ data = load(fullfile(folder,'evaluation_cases.mat'),'cases','caseConfig');
 assert(data.caseConfig.evalSeed == cfg.holdoutSeed);
 task = data.cases(caseNumber);
 [~, model] = createTrackingEnvironment(cfg);
-clockStart = tic;
-plan = planPandaMotion(model,task);
-planningSeconds = toc(clockStart);
-% Use the unchanged scoring loop. Refuse playback if the robot drifts off plan.
-[metrics,trace] = runControllerEpisode(model,task,@followPlan);
-metrics.PlanningSeconds = planningSeconds;
+[metrics,trace,plan] = runPlannedIK(model,task);
 metrics.Case = caseNumber;
 metrics.Seed = cfg.holdoutSeed;
+if isempty(plan)
+    fprintf('Case %d failed planning. No motion executed.\n',caseNumber);
+    return
+end
 fprintf('Case %d | approach %.2f s | candidates tried: %d | planning %.2f s | execution %.2f s\n', ...
-    caseNumber,plan.approachSteps*cfg.dt,plan.attempts,planningSeconds,metrics.WallSeconds);
+    caseNumber,plan.approachSteps*cfg.dt,plan.attempts,metrics.PlanningSeconds,metrics.ExecutionSeconds);
 fprintf('Success %d | %d steps | final 5 s maximum error %.6g mm\n', ...
     metrics.Success,metrics.Steps,1000*metrics.FinalWindowMaxError_M);
 if showPlot
@@ -47,9 +46,4 @@ if showPlot
     ylabel('Error (mm)'); xlabel('Time (s)'); grid on
     title('Measured tracking error');
 end
-    function action = followPlan(~, current)
-        idx = current.stepCount + 1;
-        assert(norm(current.q-plan.q(idx,:),inf)<1e-9,'PandaPlan:Drift','Robot left planned path.');
-        action = plan.actions(idx,:).';
-    end
 end
