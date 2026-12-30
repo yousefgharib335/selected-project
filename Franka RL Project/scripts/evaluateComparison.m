@@ -1,6 +1,7 @@
-function [caseTable, summaryTable] = evaluateComparison(cfg)
+function [caseTable, summaryTable] = evaluateComparison(cfg, useHoldout)
 % Run only after training/tuning is frozen. Never use these cases for tuning.
-if nargin == 0, cfg = teamConfig(); end
+if nargin == 0 || isempty(cfg), cfg = teamConfig(); end
+if nargin < 2, useHoldout = false; end
 models = cell(1, 2);
 for k = 1:2
     names = ["td3", "ddpg"];
@@ -16,6 +17,18 @@ for k = 1:2
         assert(isfield(models{k}.cfg, field) && isequal(models{k}.cfg.(field), cfg.(field)), ...
             "Saved training configuration differs: %s", field);
     end
+end
+% Validate both agents against their original configuration before switching cases.
+if useHoldout
+    original = load(fullfile(cfg.resultsDir, "evaluation_cases.mat"), "cases");
+    seed = 731482619;
+    assert(~ismember(seed,[cfg.trainSeed cfg.validationSeed cfg.evalSeed]));
+    assert(cfg.numEvalCases == 30 && numel(original.cases) == 30);
+    cfg.evalSeed = seed;
+    cfg.resultsDir = fullfile(cfg.projectRoot, "progress 4", "evidence", "holdout_" + string(seed));
+    if ~isfolder(cfg.resultsDir), mkdir(cfg.resultsDir); end
+    assert(~isfile(fullfile(cfg.resultsDir,"comparison.mat")), ...
+        "Holdout already recorded. Use a separate copy to reproduce it.");
 end
 [~, model] = createTrackingEnvironment(cfg);
 caseFile = fullfile(cfg.resultsDir, "evaluation_cases.mat");
@@ -39,6 +52,14 @@ else
     caseConfig = cfg;
     save(caseFile, "cases", "caseConfig");
     clear restore;
+end
+if useHoldout
+    assert(numel(cases) == 30);
+    for k = 1:numel(cases)
+        other = [original.cases(:); reshape(cases(1:k-1),[],1)];
+        assert(~any(arrayfun(@(c) isequaln(c,cases(k)),other)), "Duplicate case.");
+    end
+    fprintf("Verified 30 distinct holdout cases, seed %d. No overlap with original cases.\n",seed);
 end
 rows = cell(3 * cfg.numEvalCases, 1);
 traces = cell(3, cfg.numEvalCases);
@@ -65,6 +86,9 @@ for controllerIndex = 1:3
             row.ReachedFullCurriculum = models{controllerIndex}.reachedFullTask;
         end
         rows{(controllerIndex - 1) * cfg.numEvalCases + caseIndex} = row;
+        if useHoldout
+            fprintf("%s case %d of %d complete (%.2f s)\n",row.Controller,caseIndex,cfg.numEvalCases,row.WallSeconds);
+        end
     end
 end
 caseTable = struct2table(vertcat(rows{:}));

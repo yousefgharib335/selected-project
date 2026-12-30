@@ -2,6 +2,26 @@
 
 [Progress 4 submission report](Progress_4_Franka_Panda_Submission.pdf)
 
+## Independent check on 30 new cases
+
+Seed **731482619** was fixed after both policies were frozen. All three controllers used the same 30 new joint configurations, starting targets and velocities. The [MATLAB verification](../scripts/validateHoldoutComparison.m) reproduced all cases and checked the 90 traces. No new case matched a course case or either tuning sequence.
+
+| Controller | Successes | Joint limits | Self-collisions | Mean error over final 5 s (mm) | Mean episode wall time (s) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| TD3 | 30/30 | 0 | 0 | 0.07663 | 4.53 |
+| DDPG | 30/30 | 0 | 0 | 0.07407 | 6.43 |
+| Inverse kinematics | 30/30 | 0 | 0 | 0.00001482 | 8.49 |
+
+See pages 8–10 and 14–16 of the report. Timing was measured on a different CPU from the course run. The order of the controllers by elapsed time changed between machines.
+
+[Summary](evidence/holdout_731482619/comparison_summary.csv) · [90 trials](evidence/holdout_731482619/comparison_cases.csv) · [Case inputs](evidence/holdout_731482619/evaluation_cases.mat) · [Traces and hardware](evidence/holdout_731482619/comparison.mat) · [Paired results](evidence/holdout_731482619/paired_cases.png)
+
+From the MATLAB project folder, run `setupProject` and `validateHoldoutComparison` to verify the saved evidence. To repeat the simulations in a separate copy, move the supplied `progress 4/evidence/holdout_731482619` directory out of that copy, then run `setupProject` and `evaluateComparison(teamConfig(), true)`. The second argument selects the extra set. The evaluator refuses to overwrite completed holdout results. The default `evaluateComparison` command still targets the original set.
+
+## Original course cases
+
+Earlier results were known before a DDPG learning-rate change. These cases provide the original comparison and are reported separately from the new check.
+
 The [published comparison](../results/current/comparison_summary.csv) uses 30 shared moving-target cases with seed 918273645. Each controller completed 400 steps in every case. The [per-case results](../results/current/comparison_cases.csv) include the constraint checks and final-window errors.
 
 | Controller | Successes | Joint limits | Self-collisions | Mean error over final 5 s (mm) |
