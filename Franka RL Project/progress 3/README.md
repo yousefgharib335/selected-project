@@ -1,6 +1,6 @@
 # Progress 3
 
-- [Submission report](Progress_3_Franka_Panda_Submission.pdf)
+- [Submission report](Progress_3_Franka_Panda.pdf)
 - [Final TD3 agent (300,000 steps)](local-run/td3_agent.mat), [checkpoint](local-run/td3_checkpoint.mat), and [MATLAB evaluation traces](local-run/td3_progress3_evaluation.mat)
 - [Learning curves for all three stages](td3_learning_curves.png) and [MATLAB plotting function](plotProgress3TD3LearningCurves.m)
 - [Frozen-policy results for the ten tuning cases](td3_tuning_cases.csv) and [MATLAB evaluation function](evaluateProgress3TD3.m)
