@@ -8,8 +8,9 @@ The [three-controller evaluator](../scripts/evaluateComparison.m) runs the two
 frozen actors without planning. For IK, [runPlannedIK](../src/runPlannedIK.m)
 first plans all 400 increments, then executes them through the common simulator.
 Each controller receives the same saved starting pose, target and velocity.
-Seed 731482619 is a replay of the report cases, already known when the planner
-was written. The original report and the other comparisons below are unchanged.
+Seed 731482619 was held out during RL training and tuning. The cases were already
+known when the planner was written. The updated report covers this replay on
+pages 8–11 and in Appendices A–C. Page 5 explains the planner and the IK solver.
 
 | Controller | Success | Mean error, 20 s (mm) | Mean error, last 5 s (mm) | Action variation (10⁻³ rad²) | Mean total time (s) |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -63,8 +64,8 @@ MATLAB's robot model for independent position measurement and collision checks.
 
 ## Original report and built-in solver results
 
-The PDF and both tables below describe the original MATLAB solver. To reproduce
-that version use commit `89790fc`. The current evaluator uses planned IK.
+Both tables below describe the original MATLAB solver. The earlier PDF is available
+at commit `89790fc`. The current evaluator uses planned IK.
 
 ### Independent check on 30 new cases
 
@@ -76,7 +77,7 @@ that version use commit `89790fc`. The current evaluator uses planned IK.
 | DDPG | 30/30 | 0 | 0 | 0.07407 | 6.43 |
 | Inverse kinematics | 30/30 | 0 | 0 | 0.00001482 | 8.49 |
 
-See pages 8–10 and 14–16 of the report. Timing was measured on a different CPU from the course run. The order of the controllers by elapsed time changed between machines.
+This archived run used a different CPU from the course run. The main report now uses the planned IK replay on the same 30 case inputs.
 
 [Summary](evidence/holdout_731482619/comparison_summary.csv) · [90 trials](evidence/holdout_731482619/comparison_cases.csv) · [Case inputs](evidence/holdout_731482619/evaluation_cases.mat) · [Traces and hardware](evidence/holdout_731482619/comparison.mat) · [Paired results](evidence/holdout_731482619/paired_cases.png)
 

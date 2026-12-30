@@ -238,8 +238,9 @@ Only the [IK branch](src/runPlannedIK.m) calls the [motion planner](src/planPand
 It computes damped least-squares updates
 using our [Panda forward kinematics and position Jacobian](src/pandaHandKinematics.m).
 Orientation is unrestricted. Joint increments are capped at 0.01 rad and all controllers
-use the same constraint checks and episode scoring. The published PDF and original
-comparison files describe the earlier Robotics System Toolbox solver. New comparisons
+use the same constraint checks and episode scoring. The Progress 4 PDF reports planned
+IK on seed 731482619 and keeps the historical course run with the built-in solver
+in Section 7 and Appendices D–F. New comparisons
 go in the respective `planned_ik` subfolders for the two standard case sets.
 Use `evaluateCustomIK()` for the separate reactive IK baseline without planning.
 
