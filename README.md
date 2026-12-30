@@ -9,7 +9,7 @@ MCT464 · Selected Topics in Robotics and Artificial Intelligence · Fall 2026
 | 1 · Robot setup and RL formulation | [Submission PDF](Franka%20RL%20Project/progress%201/Progress_1_Franka_Panda_Final_Progress2.pdf) |
 | 2 · Environment and random baseline | [Submission PDF](Franka%20RL%20Project/progress%202/Progress_2_Franka_Panda_Submission.pdf) · [Validation and demo scripts](Franka%20RL%20Project/progress%202/) |
 | 3 · TD3 training | [Submission PDF](Franka%20RL%20Project/progress%203/Progress_3_Franka_Panda.pdf) · [Demo, model and evidence](Franka%20RL%20Project/progress%203/README.md) |
-| 4 · DDPG, TD3 and inverse kinematics | [Comparison and run notes](Franka%20RL%20Project/progress%204/README.md) · Final report pending |
+| 4 · DDPG, TD3 and inverse kinematics | [Submission PDF](Franka%20RL%20Project/progress%204/Progress_4_Franka_Panda_Submission.pdf) · [Comparison and run notes](Franka%20RL%20Project/progress%204/README.md) |
 
 [Course description](Franka%20RL%20Project/docs/course/RL%20Franka%20Panda%20Project%20Description.pdf) · [Milestone requirements](Franka%20RL%20Project/docs/course/Progress.pdf)
 

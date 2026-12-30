@@ -1,5 +1,7 @@
 # Progress 4 · Controller comparison
 
+[Progress 4 submission report](Progress_4_Franka_Panda_Submission.pdf)
+
 The [published comparison](../results/current/comparison_summary.csv) uses 30 shared moving-target cases with seed 918273645. Each controller completed 400 steps in every case. The [per-case results](../results/current/comparison_cases.csv) include the constraint checks and final-window errors.
 
 | Controller | Successes | Joint limits | Self-collisions | Mean error over final 5 s (mm) |
@@ -14,4 +16,4 @@ The [final agent](../results/current/ddpg_agent.mat) comes from `resume5200_2026
 
 The [tuning scores](evidence/ddpg_tuning.csv) use ten separate cases. The [best checkpoint](evidence/ddpg_best.mat) matches the [final checkpoint](../results/current/ddpg_checkpoint.mat). The [checkpoint history](evidence/checkpoints/) includes 59 saved models and 30 tuning tables. The [learning curves](evidence/learning_curves.png) and [stability statistics](evidence/learning_stability.csv) cover both complete training histories.
 
-The [December 26 backup](../results/historical/ddpg_3e6_20261226/) contains the previous 0/30 comparison. The [December 27 run](../results/historical/ddpg_20261227_160003/) ended at stage 2. The local archived draft describes an earlier experiment. The final report remains pending.
+The [December 26 backup](../results/historical/ddpg_3e6_20261226/) contains the previous 0/30 comparison. The [December 27 run](../results/historical/ddpg_20261227_160003/) ended at stage 2. The local archived draft describes an earlier experiment.
