@@ -199,9 +199,13 @@ By default, `evaluateComparison` uses the 30 course cases. The call
 folder. Use `validateHoldoutComparison` to check the saved evidence without overwriting it.
 See [Progress 4](progress%204/README.md) for replication instructions. Both evaluations
 use frozen actors without exploration or learning, and IK on the same cases.
-The Robotics System Toolbox IK baseline targets the next moving-target position with
-orientation unrestricted, clips increments to 0.01 rad, disables random solver restarts,
-and uses exactly the same constraint checks and episode scoring.
+The current [IK controller](src/ikController.m) computes a damped least-squares update
+using our [Panda forward kinematics and position Jacobian](src/pandaHandKinematics.m).
+Orientation is unrestricted. Joint increments are capped at 0.01 rad and all controllers
+use the same constraint checks and episode scoring. The published PDF and original
+comparison files describe the earlier Robotics System Toolbox solver. New comparisons
+go in the respective `custom_ik` subfolders. Use `evaluateCustomIK()` to replay only
+the custom controller on both sets without writing files.
 
 Every trial, including failures, stays in the per-case table and success denominator.
 Partial final windows cannot count as success. Unavailable final-window errors are NaN;

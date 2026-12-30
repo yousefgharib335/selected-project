@@ -170,15 +170,44 @@ classdef TestProjectWorkflow < matlab.unittest.TestCase
             testCase.verifyEqual(metrics.SimulatedSeconds, 0.15, AbsTol=1e-12);
             testCase.verifyEqual(metrics.SumSquaredActionDifferences, 0);
         end
+        function pandaKinematicsMatchesIndependentPositionDifferences(testCase)
+            robot = loadrobot("frankaEmikaPanda", "DataFormat", "row");
+            poses = [homeConfiguration(robot); ...
+                0.2 -0.7 -0.1 -2.3 0.4 1.6 0.8 0.04 0.04; ...
+                -0.5 0.2 0.4 -1.2 0.2 2.0 -0.6 0 0];
+            h = 1e-6;
+            for q = poses.'
+                [p, J] = pandaHandKinematics(q);
+                T = getTransform(robot, q.', "panda_hand");
+                testCase.verifyEqual(p, T(1:3,4), "AbsTol", 1e-9);
+                for i = 1:7
+                    dq = zeros(size(q));
+                    dq(i) = h;
+                    plusT = getTransform(robot, (q+dq).', "panda_hand");
+                    minusT = getTransform(robot, (q-dq).', "panda_hand");
+                    column = (plusT(1:3,4)-minusT(1:3,4))/(2*h);
+                    testCase.verifyEqual(J(:,i), column, "AbsTol", 1e-8);
+                end
+            end
+        end
         function ikUsesSameIncrementLimit(testCase)
             cfg = teamConfig();
             rng(cfg.validationSeed);
             [~, model] = createTrackingEnvironment(cfg);
-            solver = inverseKinematics("RigidBodyTree", model.Robot);
-            solver.SolverParameters.AllowRandomRestart = false;
-            action = ikController([], model, solver);
+            action = ikController([], model);
             testCase.verifySize(action, [7 1]);
             testCase.verifyLessThanOrEqual(abs(action), cfg.maxIncrement + 1e-12);
+            model.targetStart = pandaHandKinematics(model.q);
+            model.targetVelocity = zeros(3,1);
+            testCase.verifyEqual(ikController([], model), zeros(7,1), "AbsTol", 1e-12);
+            model.targetVelocity = [0.01;0;0];
+            target = model.targetStart + model.dt * model.targetVelocity;
+            next = model.q;
+            next(1:7) = next(1:7) + ikController([], model).';
+            testCase.verifyLessThan(norm(target-pandaHandKinematics(next)), 1e-5);
+            model.targetStart = model.targetStart + [1;0;0];
+            testCase.verifyEqual(max(abs(ikController([], model))), cfg.maxIncrement, ...
+                "AbsTol", 1e-12);
         end
         function evaluationExportsAllControllersOnSharedValidationCases(testCase)
             cfg = teamConfig();
@@ -214,6 +243,11 @@ classdef TestProjectWorkflow < matlab.unittest.TestCase
             saved.caseConfig = rmfield(saved.caseConfig, "holdoutSeed");
             save(fullfile(cfg.resultsDir, "evaluation_cases.mat"), "-struct", "saved");
             [repeat, ~] = evaluateComparison(cfg);
+            rerun = load(fullfile(cfg.resultsDir, "custom_ik", "comparison.mat"));
+            testCase.verifyEqual(rerun.cases, saved.cases);
+            testCase.verifyTrue(contains(rerun.ikMethod, "damped least squares"));
+            initial = load(fullfile(cfg.resultsDir, "comparison.mat"), "caseTable");
+            testCase.verifyEqual(initial.caseTable, cases);
             savedAgain = load(fullfile(cfg.resultsDir, "evaluation_cases.mat"));
             testCase.verifyEqual(savedAgain.cases, saved.cases);
             testCase.verifyEqual(repeat.Success, cases.Success);

@@ -29,8 +29,18 @@ if useHoldout
     cfg.evalSeed = seed;
     cfg.resultsDir = fullfile(cfg.projectRoot, "progress 4", "evidence", "holdout_" + string(seed));
     if ~isfolder(cfg.resultsDir), mkdir(cfg.resultsDir); end
-    assert(~isfile(fullfile(cfg.resultsDir,"comparison.mat")), ...
-        "Holdout already recorded. Use a separate copy to reproduce it.");
+end
+% Keep the published baseline and its case files intact. Reuse the exact
+% inputs, writing fresh controller comparisons under a separate directory.
+outputDir = cfg.resultsDir;
+if useHoldout || string(outputDir) == string(fullfile(cfg.projectRoot, "results", "current")) ...
+        || isfile(fullfile(outputDir, "comparison.mat"))
+    outputDir = fullfile(outputDir, "custom_ik");
+    if ~isfolder(outputDir), mkdir(outputDir); end
+end
+if useHoldout
+    assert(~isfile(fullfile(outputDir,"comparison.mat")), ...
+        "Custom holdout already recorded. Use a separate copy to reproduce it.");
 end
 [~, model] = createTrackingEnvironment(cfg);
 caseFile = fullfile(cfg.resultsDir, "evaluation_cases.mat");
@@ -77,9 +87,7 @@ for controllerIndex = 1:3
         policy = @(obs, ~) actorAction(frozen, obs);
         trainingSeconds = models{controllerIndex}.trainingWallSeconds;
     else
-        solver = inverseKinematics("RigidBodyTree", model.Robot);
-        solver.SolverParameters.AllowRandomRestart = false;
-        policy = @(obs, state) ikController(obs, state, solver);
+        policy = @ikController;
         trainingSeconds = 0;
     end
     for caseIndex = 1:cfg.numEvalCases
@@ -126,10 +134,12 @@ ranking = summaryTable(1:2, :);
 ranking = sortrows(ranking, ["SuccessRate", "Mean_FinalWindowMeanError_M"], ["descend", "ascend"]);
 betterRL = ranking.Controller(1);
 hardware = hardwareInfo();
-writetable(caseTable, fullfile(cfg.resultsDir, "comparison_cases.csv"));
-writetable(summaryTable, fullfile(cfg.resultsDir, "comparison_summary.csv"));
-save(fullfile(cfg.resultsDir, "comparison.mat"), "caseTable", "summaryTable", ...
-    "traces", "cases", "cfg", "hardware", "betterRL");
+ikMethod = "Panda differential IK, damped least squares, lambda=0.001";
+writetable(caseTable, fullfile(outputDir, "comparison_cases.csv"));
+writetable(summaryTable, fullfile(outputDir, "comparison_summary.csv"));
+save(fullfile(outputDir, "comparison.mat"), "caseTable", "summaryTable", ...
+    "traces", "cases", "cfg", "hardware", "betterRL", "ikMethod");
+fprintf("Comparison saved in %s\n", outputDir);
 disp(summaryTable(:, ["Controller", "SuccessRate", "Mean_FinalWindowMeanError_M", ...
     "JointLimitViolations", "CollisionViolations"]));
 fprintf("Better RL agent by success then tracking accuracy: %s\n", betterRL);
