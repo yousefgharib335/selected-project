@@ -2,6 +2,10 @@
 
 [Progress 4 submission report](Progress_4_Franka_Panda_Submission.pdf)
 
+[MATLAB R2022 demo repository](https://github.com/yousefgharib335/ta-2022) ·
+See Appendix H (printed page 21) for the three demo commands and compatibility
+notes. The TA demos use ten tuning cases, separate from the 30-case comparison.
+
 ## Side-by-side replay
 
 Appendix G (printed page 20) shows the three controllers at 10 seconds in case 15.
