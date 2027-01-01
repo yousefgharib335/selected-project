@@ -2,6 +2,28 @@
 
 [Progress 4 submission report](Progress_4_Franka_Panda_Submission.pdf)
 
+## Side-by-side replay
+
+[Watch case 15 (MP4)](Franka_comparison_case_15.mp4) or open the
+[MATLAB demo](../scripts/showThreeRobots.m). From the Franka RL Project folder:
+
+```matlab
+setupProject
+showThreeRobots(15)             % view the same case for all three controllers
+showThreeRobots(15,true)        % also record all 400 frames
+showThreeRobots(15,true,false)  % record with the window hidden
+```
+
+Choose any saved case from 1 to 30. Case 15 has the fastest target (9.74 mm/s).
+The red ring marks the target, the dotted line shows its remaining path and the
+numbers show the distance from each hand to the target. The three panels share
+one simulation clock. The function reconstructs the joint poses from the saved
+applied actions and checks all hand positions against the recorded errors.
+It reads the planned IK comparison MAT file without running training or evaluation.
+Live playback can skip samples on slower computers. Recording includes every
+sample at 20 fps and writes a 20-second MP4 here. A new timestamped filename
+preserves an existing recording. Rendering can take longer than playback.
+
 ## Planned IK comparison
 
 The [three-controller evaluator](../scripts/evaluateComparison.m) runs the two
