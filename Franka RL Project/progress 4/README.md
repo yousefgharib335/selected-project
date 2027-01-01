@@ -4,6 +4,9 @@
 
 ## Side-by-side replay
 
+Appendix G (printed page 20) shows the three controllers at 10 seconds in case 15.
+Click Figure 6 in the PDF to open the complete recording on GitHub.
+
 [Watch case 15 (MP4)](Franka_comparison_case_15.mp4) or open the
 [MATLAB demo](../scripts/showThreeRobots.m). From the Franka RL Project folder:
 
